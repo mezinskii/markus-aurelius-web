@@ -6,7 +6,7 @@ import PassageSubscribe from '../PassageSubscribe.astro';
 import { getMeditationsBook, type MeditationPassage } from '../../lib/sanity';
 import { BOOK_META, romanize, UI, type Lang } from '../../lib/ui';
 import { renderWithFootnotes } from '../../lib/footnotes';
-import { passageJsonLd, breadcrumbsJsonLd, pageUrl } from '../../lib/seo';
+import { passageJsonLd, breadcrumbsJsonLd, pageUrl, incipit } from '../../lib/seo';
 
 interface Props {
   lang: Lang;
@@ -49,15 +49,9 @@ const cleanText = (s: string) => s.replace(/\{\{fn:\d+\}\}|\[\d+\]/g, '');
 const roman = romanize(bookNum);
 const cleanedText = cleanText(passage.text).replace(/\s+/g, ' ').trim();
 
-// Incipit: first ~80 chars, broken at a word boundary, used in H1 + title for uniqueness.
-function makeIncipit(s: string, max: number): string {
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max);
-  const lastSpace = cut.lastIndexOf(' ');
-  return (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.–—\-—–]+$/, '');
-}
-const incipit = makeIncipit(cleanedText, 80);
-const incipitForTitle = makeIncipit(cleanedText, 60);
+// Incipit: first ~80 chars, used in H1 + title for uniqueness.
+const incipitText = incipit(cleanedText, 80);
+const incipitForTitle = incipit(cleanedText, 60);
 
 const translationYear = passage.language === 'en' ? '1862' : '1914';
 const title = lang === 'ru'
@@ -119,7 +113,7 @@ const jsonLd = [
         </div>
         <h1 class="passage-section">
           <span class="passage-section-num">{section}.</span>
-          <span class="passage-section-incipit">{incipit}…</span>
+          <span class="passage-section-incipit">{incipitText}…</span>
         </h1>
 
         <div class="passage-body">

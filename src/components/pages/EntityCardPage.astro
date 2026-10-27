@@ -79,7 +79,18 @@ const glossText = lang === 'en'
   : (entity.display.translationRu ?? entity.display.title ?? '');
 
 const title = `${displayHeadword ?? entity.slug} — ${typeLabel}`;
-const description = glossText || (lang === 'ru' ? 'Карточка из академического корпуса.' : 'A card from the academic corpus.');
+// People and places have no gloss; their role / location line is the most
+// specific snippet available and keeps descriptions unique.
+const factLine =
+  entity._type === 'person'
+    ? [entity.display.role, entity.display.dates && `(${entity.display.dates})`].filter(Boolean).join(' ')
+    : entity._type === 'place'
+      ? [entity.display.location, entity.display.period].filter(Boolean).join(' · ')
+      : '';
+const description =
+  glossText ||
+  (factLine && `${displayHeadword ?? entity.slug}: ${factLine}`) ||
+  (lang === 'ru' ? 'Карточка из академического корпуса.' : 'A card from the academic corpus.');
 
 const pathname = `${langPrefix}/${ENTITY_TYPE_PATH[entity._type]}/${entity.slug}`;
 const canonicalUrl = `https://readaurelius.org${pathname}`;

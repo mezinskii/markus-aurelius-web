@@ -40,6 +40,7 @@ import {
   pageUrl,
   passageJsonLd,
   breadcrumbsJsonLd,
+  incipit,
 } from '../../lib/seo';
 import type { PassageNav, PassageNeighbor } from '../../lib/passage-nav';
 
@@ -162,12 +163,6 @@ const relatedGroups = groupRelated(card);
 
 // SEO
 const roman_b = romanize(card.book);
-const title = lang === 'ru'
-  ? `Размышления ${roman_b}.${card.chapter} — академическое издание`
-  : `Meditations ${roman_b}.${card.chapter} — academic edition`;
-const description = lang === 'ru'
-  ? `Греческий текст, перевод Роговина, филологический комментарий и связи с философскими концептами.`
-  : `Greek text, English translation, philological commentary and links to philosophical concepts.`;
 
 // Flatten Portable Text to a plain string — for the Quotation schema text.
 function ptText(blocks: PTBlock[] | undefined): string {
@@ -189,6 +184,26 @@ const translator = lang === 'ru'
   ? (card.russianTranslator || 'Семён Роговин')
   : (card.englishTranslator || 'George Long');
 const translationYear = lang === 'ru' ? '1914' : '1862';
+
+// Title and description lead with the passage itself — a shared template
+// description across ~500 cards reads to Google as boilerplate.
+const titleIncipit = incipit(quotationText, 60);
+const title = !titleIncipit
+  ? (lang === 'ru'
+      ? `Размышления ${roman_b}.${card.chapter} — академическое издание`
+      : `Meditations ${roman_b}.${card.chapter} — academic edition`)
+  : (lang === 'ru'
+      ? `Размышления ${roman_b}.${card.chapter}: «${titleIncipit}…» — Марк Аврелий`
+      : `Meditations ${roman_b}.${card.chapter}: "${titleIncipit}…" — Marcus Aurelius`);
+const descriptionLead = quotationText.length > 160
+  ? incipit(quotationText, 160) + '…'
+  : quotationText;
+const descriptionTail = lang === 'ru'
+  ? `Марк Аврелий, «Размышления» ${roman_b}.${card.chapter}: греческий текст, перевод Роговина и комментарий.`
+  : `Marcus Aurelius, Meditations ${roman_b}.${card.chapter}: Greek text, translation and commentary.`;
+const description = !descriptionLead
+  ? descriptionTail
+  : quotationText.length >= 140 ? descriptionLead : `${descriptionLead} — ${descriptionTail}`;
 const fullUrl = pageUrl(lang, `/passage/${card.book}/${card.chapter}`);
 
 // JSON-LD structured data — same shape as the legacy passage page so search

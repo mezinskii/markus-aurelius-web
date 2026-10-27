@@ -16,6 +16,15 @@ export function pageUrl(lang: Lang, basePath: string): string {
   return abs(stripped);
 }
 
+/** First ~`max` chars of a passage, broken at a word boundary. Used in titles
+ *  and descriptions so every passage page gets a unique snippet. */
+export function incipit(s: string, max: number): string {
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.–—\-—–]+$/, '');
+}
+
 /** Pick the right pre-rendered OG image (1200×630) for the current route+lang. */
 export function ogImageForPath(basePath: string, lang: Lang): string {
   const stripped = basePath.replace(/^\/ru(?=\/|$)/, '') || '/';
