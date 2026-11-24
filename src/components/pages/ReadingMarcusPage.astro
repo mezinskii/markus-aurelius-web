@@ -1,0 +1,376 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Shell from '../Shell';
+import SubscribeForm from '../SubscribeForm.astro';
+import { UI, type Lang } from '../../lib/ui';
+import {
+  authorPerson,
+  marcusAureliusPerson,
+  publisherJsonLd,
+  breadcrumbsJsonLd,
+  pageUrl,
+  abs,
+} from '../../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+
+// Страница книги. Русское издание выходит в Ridero, английское в Amazon Kindle.
+// Когда книга выйдет, вписать ссылку на магазин в STORE_URL: вместо формы
+// «сообщить о выходе» появятся кнопки покупки.
+const STORE_URL: Record<Lang, string | null> = {
+  ru: null, // Ridero
+  en: null, // Amazon Kindle
+};
+const storeUrl = STORE_URL[lang];
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+const COPY = {
+  ru: {
+    title: 'Читая Марка Аврелия: как читать «Размышления» | Книга Яна Мезинского',
+    description:
+      'Книга о том, как читать «Размышления» Марка Аврелия как духовные упражнения. Полный текст в переводе С. М. Роговина и комментарий к ста ключевым фрагментам: греческий, стоические догматы и практики.',
+    bookName: 'Читая Марка Аврелия',
+    bookSubtitle: 'Как читать «Размышления»',
+    heroTitle: 'Читая<br /><em>Марка Аврелия</em>',
+    crumb: 'Книга',
+    breadcrumb: 'Книга «Читая Марка Аврелия»',
+    home: 'Главная',
+    annotation:
+      'Чтобы «Размышления» Марка Аврелия принесли пользу, надо понять, зачем они написаны. Это записи для себя: упражнения, к которым Марк Аврелий возвращался изо дня в день. Эта книга учит читать их как духовные упражнения.',
+    eyebrowSoon: 'Книга · Скоро',
+    eyebrowOut: 'Книга · Электронная версия',
+    soonText: 'Электронная книга выходит в Ridero. Подпишитесь на рассылку, и я сообщу о выходе в первом же письме.',
+    buy: 'Купить на Ridero',
+    buyNote: 'Электронная книга. Также в ЛитРес, Яндекс Книгах и других магазинах.',
+    contentsH: 'Что в книге',
+    contents: [
+      'Полный текст «Размышлений» в переводе С. М. Роговина: все двенадцать книг по порядку.',
+      'Комментарий к ста с лишним ключевым фрагментам: что сказано по-гречески, где перевод теряет смысл и с какими местами книги связан фрагмент.',
+      'В каждом комментарии стоический догмат, на котором держится фрагмент.',
+      'В конце каждой главы ключевая мысль книги и одно упражнение, которое Марк Аврелий выполняет сам.',
+      'Пять приложений: о тексте и переводе, словарь терминов, указатель имён, карта практики и хронология жизни Марка Аврелия.',
+    ],
+    whyH: 'Книга не для чтения',
+    // Из введения к книге
+    why: [
+      'Обыкновенно, открывая книгу, мы полагаем, что автор вложил в неё некую мысль, а нам остаётся лишь извлечь её и унести с собой. К «Размышлениям» Марка Аврелия такой способ неприложим, и причина тому вовсе не в трудности текста. Напротив, текст лёгок: фрагменты коротки, слова просты, а затейливых оборотов почти нет. Именно эта лёгкость и вводит в заблуждение, ибо читатель, пройдя книгу насквозь, уносит из неё горсть изящных изречений и полагает, что взял всё, что в ней было.',
+      'Так прочёл её в первый раз и я. Передо мною была россыпь заметок, не связанных между собою и повторяющих одно и то же: всё течёт, всё умрёт, не гневайся на людей, делай своё дело. Я заключил, что держу в руках обломки утраченного сочинения, и спрашивал себя, что не так с этим текстом. Между тем спрашивать следовало о другом, а именно: <em>для чего Марк Аврелий это писал</em>.',
+      'Самый акт письма был у Марка Аврелия упражнением. Он записывал мысль не затем, чтобы её сберечь, а затем, чтобы она подействовала на его гнев, страх, усталость и тщеславие. Каждый фрагмент есть, таким образом, усилие вернуть собственный ум в то состояние, какого требует от философа его учение.',
+    ],
+    source: 'Из введения к книге',
+    sampleH: 'Как устроен комментарий',
+    sampleTag: 'Отрывок · Книга VIII',
+    sampleRef: 'Размышления · 8.49',
+    sampleTrans: 'пер.&nbsp;С.&nbsp;М.&nbsp;Роговина',
+    commentLabel: 'Комментарий',
+    // Отрывок: фрагмент 8.49 и начало комментария к нему (глава VIII)
+    excerptQuote:
+      'Не говори себе ничего, кроме того, что содержится в предшествующих представлениях. Тебе передают, что такой-то плохо о тебе отзывается. Но ведь о том, что благодаря этому ты терпишь вред,— тебе никто не сообщает. Я вижу, что ребенок болен. Да, вижу; но что он в опасности, я не вижу. Итак, оставайся постоянно в пределах первых представлений, ничего не примышляя к ним сам от себя, и с тобой ничего не будет. Или еще лучше, примысли, но как человек, знающий все происходящее в мире.',
+    excerptComment: [
+      'Первые слова: «не говори себе». Речь идёт не о том, что происходит вокруг, а о том, что человек произносит про себя. Между впечатлением и переживанием почти всегда стоит короткая фраза, которую ум добавляет сам: «это плохо», «мне навредили», «всё пропало». Её едва замечаешь, но именно она делает событие дурным; убери её, и переживания исчезнут.',
+      'Марк Аврелий даёт два примера. Первый построен как донесение гонца: <span lang="grc">ἤγγελται τοῦτο</span>, «это сообщено»; <span lang="grc">ὅτι βέβλαψαι, οὐκ ἤγγελται</span>, «что тебе навредили, не сообщено». Вред, следовательно, добавил ты сам.',
+    ],
+    tocH: 'Содержание',
+    intro: ['Введение', 'Как читать Марка Аврелия'],
+    bookLabel: 'Книга',
+    appLabel: 'Приложение',
+    bookTitles: [
+      'Люди Марка Аврелия',
+      'Только настоящее',
+      'Спешить, пока разум при тебе',
+      'Убежище внутри',
+      'Дело человека',
+      'Не оцезариться',
+      'Раздувать как угли',
+      'Философ вопреки положению',
+      'Жить среди людей',
+      'Пора стать им',
+      'Что может разумная душа',
+      'Свести всё к немногому',
+    ],
+    appendices: [
+      ['A', 'О тексте и переводе'],
+      ['B', 'Словарь терминов'],
+      ['C', 'Указатель имён'],
+      ['D', 'Карта практики'],
+      ['E', 'Хронология жизни Марка Аврелия'],
+    ],
+    authorH: 'Об авторе',
+    authorName: 'Ян Мезинский',
+    authorText: [
+      'Ян Мезинский читает и комментирует «Размышления» Марка Аврелия. Он создал проект readaurelius.org, где «Размышления» разобраны фрагмент за фрагментом и для каждого фрагмента показано, с какими стоическими дисциплинами, догматами и терминами он связан. Ведёт рассылку: в каждом письме один фрагмент Марка Аврелия и неторопливое размышление над ним.',
+    ],
+    newsletterLink: 'Рассылка',
+    coverAlt: 'Обложка книги «Читая Марка Аврелия»: бюст Марка Аврелия',
+    cover: '/reading-marcus/cover.jpg',
+    finalOutEyebrow: 'Электронная книга',
+    finalOutH: 'Читать <em>Марка Аврелия</em> как упражнения',
+    finalSoonEyebrow: 'Скоро в Ridero',
+    finalSoonH: 'Узнать о выходе <em>первым</em>',
+    finalSoonSub: 'О выходе книги я напишу в рассылке. Раз в неделю там же приходит один фрагмент Марка Аврелия с разбором.',
+  },
+  en: {
+    title: 'Reading Marcus Aurelius: The Meditations as Spiritual Exercises | A Book by Ian Mezinskii',
+    description:
+      "A book on reading the Meditations of Marcus Aurelius as spiritual exercises. The complete text in George Long's translation with commentary on 107 key passages: the Greek, the Stoic doctrines, and the practices.",
+    bookName: 'Reading Marcus Aurelius',
+    bookSubtitle: 'The Meditations as Spiritual Exercises',
+    heroTitle: 'Reading<br /><em>Marcus Aurelius</em>',
+    crumb: 'Book',
+    breadcrumb: 'Book: Reading Marcus Aurelius',
+    home: 'Home',
+    annotation:
+      'For the Meditations of Marcus Aurelius to be of use, one has to understand why they were written. They are notes to himself: exercises he returned to day after day. This book shows how to read them as spiritual exercises.',
+    eyebrowSoon: 'Book · Coming soon',
+    eyebrowOut: 'Book · Kindle edition',
+    soonText: 'The ebook is coming out on Amazon Kindle. Subscribe to the newsletter, and I will let you know in the very next letter.',
+    buy: 'Buy on Amazon',
+    buyNote: 'Kindle ebook. It can also be read in the free Kindle app on a phone or computer.',
+    contentsH: "What's in the book",
+    contents: [
+      "The complete text of the Meditations in George Long's translation (1862): all twelve books in order.",
+      'Commentary on 107 key passages: what the Greek says, where the translation loses the sense, and which other places in the book the passage connects with.',
+      'In each commentary, the Stoic doctrine on which the passage rests.',
+      'At the end of each chapter, the key thought of the book and one exercise that Marcus Aurelius practices himself.',
+      'Five appendices: the text and the translation, a glossary of terms, an index of names, a map of practice, and a chronology of the life of Marcus Aurelius.',
+    ],
+    whyH: 'A book not meant to be read',
+    // From the introduction to the book
+    why: [
+      'When we open a book, we usually assume that the author has put some thought into it, and that our task is simply to find it and take it with us. The <em>Meditations</em> of Marcus Aurelius do not yield to this approach, and not because the text is difficult. On the contrary, it is easy: the passages are short, the words are plain, and there is almost no ornament. That very ease is misleading. A reader who goes through the book from cover to cover comes away with a handful of elegant sayings and believes he has taken everything it had to give.',
+      'That is how I read it the first time. What I had before me was a scatter of notes, unconnected and repeating the same few things: everything flows, everything dies, do not be angry with people, do your work. I concluded that I was holding the fragments of some lost treatise, and I kept asking myself what was wrong with this text. The question I should have asked was a different one: <em>why did Marcus write this at all</em>.',
+      'For Marcus the act of writing was itself an exercise. He wrote a thought down not to preserve it but so that it would act on his anger, his fear, his weariness and his vanity. Each passage is an effort to bring his own mind back to the state his philosophy required of it.',
+    ],
+    source: 'From the introduction to the book',
+    sampleH: 'How the commentary works',
+    sampleTag: 'Excerpt · Book VIII',
+    sampleRef: 'Meditations · 8.49',
+    sampleTrans: 'trans.&nbsp;George&nbsp;Long',
+    commentLabel: 'Commentary',
+    // Excerpt: passage 8.49 and the beginning of its commentary (Book VIII)
+    excerptQuote:
+      'Say nothing more to thyself than what the first appearances report. Suppose that it has been reported to thee that a certain person speaks ill of thee. This has been reported; but that thou hast been injured, that has not been reported. I see that my child is sick. I do see; but that he is in danger, I do not see. Thus then always abide by the first appearances, and add nothing thyself from within, and then nothing happens to thee. Or rather add something, like a man who knows everything that happens in the world.',
+    excerptComment: [
+      'The first words are "Say nothing more to thyself." The passage is not about what happens around us but about what a person says inside. Between an impression and a feeling there is almost always a short sentence the mind adds on its own: "this is bad," "I have been wronged," "all is lost." We hardly notice it, yet it is what makes the event an evil; remove it, and the distress goes with it.',
+      'Marcus gives two examples. The first is built like a messenger\'s report: <span lang="grc">ἤγγελται τοῦτο</span>, "this has been reported"; <span lang="grc">ὅτι βέβλαψαι, οὐκ ἤγγελται</span>, "that thou hast been injured, that has not been reported." The injury, then, you added yourself.',
+    ],
+    tocH: 'Contents',
+    intro: ['Introduction', 'How to Read Marcus Aurelius'],
+    bookLabel: 'Book',
+    appLabel: 'Appendix',
+    bookTitles: [
+      'The People of Marcus Aurelius',
+      'Only the Present',
+      'Make Haste While Reason Is Still Yours',
+      'The Retreat Within',
+      'The Work of a Human Being',
+      'Not to Be Made into a Caesar',
+      'Fanning the Coals',
+      'A Philosopher Despite His Station',
+      'Living Among Men',
+      'Time to Become One',
+      'What the Rational Soul Can Do',
+      'Bringing Everything Down to a Few Things',
+    ],
+    appendices: [
+      ['A', 'The Text and the Translation'],
+      ['B', 'Glossary of Terms'],
+      ['C', 'Index of Names'],
+      ['D', 'A Map of Practice'],
+      ['E', 'A Chronology of the Life of Marcus Aurelius'],
+    ],
+    authorH: 'About the author',
+    authorName: 'Ian Mezinskii',
+    authorText: [
+      'Ian Mezinskii reads and comments on the Meditations of Marcus Aurelius. He created readaurelius.org, where the Meditations are discussed passage by passage, and where each passage is shown together with the Stoic disciplines, doctrines and terms it is connected with. He also writes a newsletter: each letter takes one passage of Marcus Aurelius and reflects on it unhurriedly.',
+    ],
+    newsletterLink: 'Newsletter',
+    coverAlt: 'Cover of the book Reading Marcus Aurelius: a bust of Marcus Aurelius',
+    cover: '/reading-marcus/cover-en.jpg',
+    finalOutEyebrow: 'Kindle ebook',
+    finalOutH: 'Read <em>Marcus Aurelius</em> as exercises',
+    finalSoonEyebrow: 'Coming soon on Kindle',
+    finalSoonH: 'Be the <em>first</em> to know',
+    finalSoonSub: 'I will announce the book in the newsletter. Once a week it brings one passage of Marcus Aurelius with a commentary.',
+  },
+} as const;
+const c = COPY[lang];
+
+const pathname = lang === 'ru' ? '/ru/reading-marcus' : '/reading-marcus';
+const url = pageUrl(lang, '/reading-marcus');
+const homeHref = lang === 'ru' ? '/ru' : '/';
+const newsletterHref = lang === 'ru' ? '/ru/newsletter' : '/newsletter';
+
+const bookJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  '@id': abs(`${pathname}#book`),
+  name: c.bookName,
+  alternativeHeadline: c.bookSubtitle,
+  author: { '@id': abs('/#person-ian-mezinskii') },
+  inLanguage: lang,
+  bookFormat: 'https://schema.org/EBook',
+  image: abs(c.cover),
+  description: c.description,
+  url,
+  about: { '@id': abs('/#person-marcus-aurelius') },
+  ...(lang === 'en' ? { translator: { '@type': 'Person', name: 'George Long' } } : {}),
+  ...(storeUrl ? { offers: { '@type': 'Offer', url: storeUrl, availability: 'https://schema.org/InStock' } } : {}),
+};
+
+const jsonLd = [
+  marcusAureliusPerson(),
+  authorPerson(),
+  publisherJsonLd(),
+  bookJsonLd,
+  breadcrumbsJsonLd([
+    { name: c.home, url: pageUrl(lang, '/') },
+    { name: c.breadcrumb, url },
+  ]),
+];
+---
+<Layout
+  title={c.title}
+  description={c.description}
+  lang={lang}
+  basePath="/reading-marcus"
+  jsonLd={jsonLd}
+  ogImage={abs(c.cover)}
+>
+  <Shell route="reading-marcus" lang={lang} pathname={pathname} client:idle>
+    <main class="wrap nl-wrap rm-wrap">
+      <div class="crumbs nl-crumbs">
+        <a href={homeHref}>{t.read}</a>
+        <span class="sep">/</span>
+        <span>{c.crumb}</span>
+      </div>
+
+      <header class="rm-hero">
+        <div class="rm-cover">
+          <img src={c.cover} width="720" height="1152" alt={c.coverAlt} />
+        </div>
+        <div class="rm-hero-text">
+          <div class="nl-eyebrow">{storeUrl ? c.eyebrowOut : c.eyebrowSoon}</div>
+          <h1 class="nl-title rm-title" set:html={c.heroTitle} />
+          <p class="rm-subtitle">{c.bookSubtitle}</p>
+          <p class="nl-sub rm-annotation">{c.annotation}</p>
+          {storeUrl ? (
+            <div class="rm-buy">
+              <a class="rm-buy-btn" href={storeUrl} target="_blank" rel="noopener">{c.buy}</a>
+              <p class="rm-buy-note">{c.buyNote}</p>
+            </div>
+          ) : (
+            <div class="rm-soon">
+              <p class="rm-soon-text">{c.soonText}</p>
+              <SubscribeForm locale={lang} minimal />
+            </div>
+          )}
+        </div>
+      </header>
+
+      <hr class="rule nl-rule" />
+
+      <section class="nl-section">
+        <h2 class="nl-section-h">{c.contentsH}</h2>
+        <ul class="nl-list">
+          {c.contents.map(line => (
+            <li class="nl-list-item">
+              <span class="nl-list-bullet" aria-hidden="true">—</span>
+              <p class="nl-list-text">{line}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <hr class="rule nl-rule" />
+
+      <section class="nl-section">
+        <h2 class="nl-section-h">{c.whyH}</h2>
+        <div class="nl-author-text rm-prose">
+          {c.why.map(p => <p set:html={p} />)}
+        </div>
+        <p class="rm-source">{c.source}</p>
+      </section>
+
+      <hr class="rule nl-rule" />
+
+      <section class="nl-section">
+        <h2 class="nl-section-h">{c.sampleH}</h2>
+        <article class="nl-sample">
+          <div class="nl-sample-tag"><span class="mono">{c.sampleTag}</span></div>
+          <div class="nl-sample-ref"><a href={lang === 'ru' ? '/ru/passage/8/49' : '/passage/8/49'}>{c.sampleRef}</a> · <Fragment set:html={c.sampleTrans} /></div>
+          <blockquote class="rm-quote">{c.excerptQuote}</blockquote>
+          <div class="rm-comment-label mono">{c.commentLabel}</div>
+          <div class="rm-comment">
+            {c.excerptComment.map(p => <p set:html={p} />)}
+          </div>
+        </article>
+      </section>
+
+      <hr class="rule nl-rule" />
+
+      <section class="nl-section">
+        <h2 class="nl-section-h">{c.tocH}</h2>
+        <ol class="rm-toc">
+          <li class="rm-toc-item"><span class="rm-toc-k mono">{c.intro[0]}</span><span class="rm-toc-t">{c.intro[1]}</span></li>
+          {c.bookTitles.map((title, i) => (
+            <li class="rm-toc-item">
+              <span class="rm-toc-k mono">{c.bookLabel} {ROMAN[i]}</span>
+              <span class="rm-toc-t">{title}</span>
+            </li>
+          ))}
+          {c.appendices.map(([k, title]) => (
+            <li class="rm-toc-item rm-toc-app">
+              <span class="rm-toc-k mono">{c.appLabel} {k}</span>
+              <span class="rm-toc-t">{title}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <hr class="rule nl-rule" />
+
+      <section class="nl-section">
+        <h2 class="nl-section-h">{c.authorH}</h2>
+        <div class="nl-author-card">
+          <div class="nl-author-meta">
+            <div class="nl-author-name"><em>{c.authorName}</em></div>
+            <div class="nl-author-role">readaurelius.org</div>
+          </div>
+          <div class="nl-author-text">
+            {c.authorText.map(p => <p>{p}</p>)}
+            <p>
+              <a class="rm-link" href={newsletterHref}>{c.newsletterLink}</a>
+              <span class="rm-dot" aria-hidden="true">·</span>
+              <a class="rm-link" href="https://www.youtube.com/@PhilosophyIan" target="_blank" rel="noopener">YouTube</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule nl-rule" />
+
+      {storeUrl ? (
+        <section class="nl-section nl-final">
+          <div class="nl-eyebrow">{c.finalOutEyebrow}</div>
+          <h2 class="nl-final-h" set:html={c.finalOutH} />
+          <div class="rm-buy">
+            <a class="rm-buy-btn" href={storeUrl} target="_blank" rel="noopener">{c.buy}</a>
+          </div>
+        </section>
+      ) : (
+        <section class="nl-section nl-final">
+          <div class="nl-eyebrow">{c.finalSoonEyebrow}</div>
+          <h2 class="nl-final-h" set:html={c.finalSoonH} />
+          <p class="nl-final-sub">{c.finalSoonSub}</p>
+          <SubscribeForm locale={lang} minimal />
+        </section>
+      )}
+    </main>
+  </Shell>
+</Layout>

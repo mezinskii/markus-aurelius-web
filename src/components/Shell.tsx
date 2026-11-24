@@ -3,7 +3,7 @@ import { UI, type Lang } from '../lib/ui';
 import { search, buildHighlightedUrl, type IndexEntry, type SearchHit } from '../lib/search';
 
 interface Props {
-  route: 'home' | 'contents' | 'about' | 'fronto' | 'book' | 'passage' | 'letter' | 'sayings' | 'newsletter' | 'people' | 'person';
+  route: 'home' | 'contents' | 'about' | 'fronto' | 'book' | 'passage' | 'letter' | 'sayings' | 'newsletter' | 'people' | 'person' | 'reading-marcus';
   /** Language is determined by URL: /ru/* is RU, everything else is EN. */
   lang: Lang;
   /** Current page path passed in from the server, e.g. "/book/3" or "/ru/book/3". */
@@ -131,6 +131,7 @@ export default function Shell({ route, lang, pathname, altPathname = pathname, c
             <a className={route === 'fronto' || route === 'letter' ? 'active' : ''} href={lang === 'ru' ? '/ru/fronto' : '/fronto'}>{t.fronto}</a>
             <a className={route === 'people' || route === 'person' ? 'active' : ''} href={lang === 'ru' ? '/ru/people' : '/people'}>{t.people}</a>
             <a className={route === 'sayings' ? 'active' : ''} href={lang === 'ru' ? '/ru/sayings' : '/sayings'}>{t.sayings}</a>
+            <a className={route === 'reading-marcus' ? 'active' : ''} href={lang === 'ru' ? '/ru/reading-marcus' : '/reading-marcus'}>{lang === 'ru' ? 'Книга' : 'Book'}</a>
             <a className={route === 'newsletter' ? 'active' : ''} href={lang === 'ru' ? '/ru/newsletter' : '/newsletter'}>{t.newsletter}</a>
             <a className={route === 'about' ? 'active' : ''} href={lang === 'ru' ? '/ru/about' : '/about'}>{t.about}</a>
           </nav>
@@ -218,6 +219,9 @@ export default function Shell({ route, lang, pathname, altPathname = pathname, c
             style={{ borderBottom: '1px solid currentColor' }}
           >
             {t.newsletter}
+          </a>
+          <a href={lang === 'ru' ? '/ru/reading-marcus' : '/reading-marcus'} style={{ borderBottom: '1px solid currentColor' }}>
+            {lang === 'ru' ? 'Книга «Читая Марка Аврелия»' : 'The book: Reading Marcus Aurelius'}
           </a>
           <a
             href={`https://mezinskii.com/${lang}`}
