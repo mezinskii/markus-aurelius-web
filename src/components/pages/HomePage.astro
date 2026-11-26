@@ -75,17 +75,8 @@ const jsonLd = [
         </div>
       </section>
 
-      {lang === 'ru' ? (
-        <a class="home-book" href="/ru/reading-marcus">
-          <img class="home-book-cover" src="/reading-marcus/cover.jpg" width="720" height="1152" alt="" loading="lazy" />
-          <div class="home-book-text">
-            <div class="home-book-eyebrow">Книга</div>
-            <h2 class="home-book-title">Читая <em>Марка Аврелия</em></h2>
-            <p class="home-book-sub">Путеводитель по тем же двенадцати книгам: полный текст в переводе Роговина и комментарий к ста ключевым фрагментам: греческий текст, стоические догматы и упражнения.</p>
-            <span class="home-book-link">О книге →</span>
-          </div>
-        </a>
-      ) : (
+      {/* книга: пока только английское издание; русский блок вернуть после выхода в Ridero */}
+      {lang === 'en' && (
         <a class="home-book" href="/reading-marcus">
           <img class="home-book-cover" src="/reading-marcus/cover-en.jpg" width="720" height="1152" alt="" loading="lazy" />
           <div class="home-book-text">

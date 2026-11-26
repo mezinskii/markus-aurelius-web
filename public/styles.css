@@ -1929,6 +1929,10 @@ mark.hl-match {
   transition: background 0.15s ease;
 }
 .rm-buy-btn:hover { background: var(--ochre); }
+.rm-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rm-buy-note { flex-basis: 100%; }
+.rm-buy-btn--alt { background: transparent; color: var(--ochre-deep); box-shadow: inset 0 0 0 1px var(--ochre-deep); }
+.rm-buy-btn--alt:hover { background: var(--ochre-deep); color: var(--paper); }
 .rm-buy-note {
   font-family: var(--serif);
   font-style: italic;
