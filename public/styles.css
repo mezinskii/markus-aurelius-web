@@ -2021,3 +2021,66 @@ mark.hl-match {
   .rm-subtitle { font-size: 19px; }
   .rm-annotation { font-size: 17px; }
 }
+
+/* Pointer to the book on passages it comments on (EN only) */
+.passage-book {
+  position: relative;   /* above the card's bottom padding it overlaps */
+  z-index: 1;
+  max-width: 640px;
+  margin: 40px auto 0;
+  padding: 0 28px;
+}
+.passage-book-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+/* Desktop passage card: sit in the same text column as the card's meta row */
+@media (min-width: 901px) {
+  [data-acad-passage] + .passage-book {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 640px) 256px;
+    gap: 56px;
+    justify-content: center;
+    max-width: 1280px;
+  }
+  [data-acad-passage] + .passage-book .passage-book-inner { grid-column: 2; }
+}
+/* The passage card already ends with generous bottom padding: don't add to it */
+[data-acad-passage] + .passage-book { margin-top: -48px; }
+.passage-book-cover { flex: 0 0 auto; line-height: 0; border: 0; }
+.passage-book-cover img {
+  width: 60px;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(40, 25, 10, 0.18);
+}
+.passage-book-text {
+  font-family: var(--serif);
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text-soft);
+  margin: 0;
+  text-wrap: pretty;
+}
+.passage-book-text a { color: inherit; border-bottom: 1px solid var(--rule); }
+.passage-book-text a:hover { color: var(--text); border-bottom-color: var(--ochre); }
+.passage-book-text .passage-book-more {
+  margin-left: 6px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ochre-deep);
+  border-bottom-color: color-mix(in oklch, var(--ochre-deep) 50%, transparent);
+  white-space: nowrap;
+}
+.passage-book + .passage-sub { margin-top: 32px; }
+@media (max-width: 900px) {
+  /* mobile card ends with a 72px bar spacer + 88px padding */
+  [data-acad-passage] + .passage-book { margin-top: -124px; }
+}
+@media (max-width: 700px) {
+  .passage-book { padding: 0 18px; }
+  .passage-book-inner { gap: 14px; }
+  .passage-book-cover img { width: 52px; }
+  .passage-book-text { font-size: 15px; }
+}

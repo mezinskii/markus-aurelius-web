@@ -15,6 +15,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Shell from '../Shell';
 import PassageSubscribe from '../PassageSubscribe.astro';
+import PassageBookNote from '../PassageBookNote.astro';
 import type { Lang } from '../../lib/ui';
 import { romanize } from '../../lib/ui';
 import type { PassageCard, PTBlock, RefSummary, EntityType } from '../../lib/sanity';
@@ -1052,6 +1053,7 @@ const shareData = {
 
     </div>{/* end data-acad-passage common parent */}
 
+    <PassageBookNote lang={lang} book={card.book} section={card.chapter} />
     <PassageSubscribe lang={lang} />
 
     {/* ─── XREF POPOVER (one instance reused across all xrefs) ─── */}
