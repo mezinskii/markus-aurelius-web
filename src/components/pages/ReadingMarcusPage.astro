@@ -25,13 +25,14 @@ const t = UI[lang];
 // «сообщить о выходе» появятся кнопки покупки.
 const STORE_URL: Record<Lang, string | null> = {
   ru: null, // Ridero
-  en: 'https://www.amazon.com/dp/B0HJQ7N2CB', // Amazon Kindle
+  // KDP account terminated 2026-11-30, Amazon pages gone: 'https://www.amazon.com/dp/B0HJQ7N2CB'
+  en: null,
 };
 const storeUrl = STORE_URL[lang];
 // бумажное издание: вторая кнопка рядом с основной
 const PAPERBACK_URL: Record<Lang, string | null> = {
   ru: null,
-  en: 'https://www.amazon.com/dp/B0HSYD6FF5', // Amazon paperback
+  en: null, // was 'https://www.amazon.com/dp/B0HSYD6FF5' (paperback)
 };
 const paperUrl = PAPERBACK_URL[lang];
 
@@ -135,9 +136,9 @@ const COPY = {
     home: 'Home',
     annotation:
       'For the Meditations of Marcus Aurelius to be of use, one has to understand why they were written. They are notes to himself: exercises he returned to day after day. This book shows how to read them as spiritual exercises.',
-    eyebrowSoon: 'Book · Coming soon',
+    eyebrowSoon: 'Book · Temporarily unavailable',
     eyebrowOut: 'Book · Kindle and paperback',
-    soonText: 'The ebook is coming out on Amazon Kindle. Subscribe to the newsletter, and I will let you know in the very next letter.',
+    soonText: 'The book is temporarily unavailable while I find a new home for it. Subscribe to the newsletter, and I will let you know as soon as it is available again.',
     buy: 'Kindle ebook',
     buyPaper: 'Paperback',
     buyNote: 'Both on Amazon. The ebook can also be read in the free Kindle app on a phone or computer.',
@@ -204,7 +205,7 @@ const COPY = {
     cover: '/reading-marcus/cover-en.jpg',
     finalOutEyebrow: 'Kindle and paperback',
     finalOutH: 'Read <em>Marcus Aurelius</em> as exercises',
-    finalSoonEyebrow: 'Coming soon on Kindle',
+    finalSoonEyebrow: 'Temporarily unavailable',
     finalSoonH: 'Be the <em>first</em> to know',
     finalSoonSub: 'I will announce the book in the newsletter. Once a week it brings one passage of Marcus Aurelius with a commentary.',
   },

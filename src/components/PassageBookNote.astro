@@ -5,6 +5,7 @@
  * List = passages with **Commentary.** in books/reading-marcus/en/book-NN.md.
  */
 import { romanize, type Lang } from '../lib/ui';
+import { BOOK_PROMO_EN } from '../lib/book';
 
 interface Props { lang: Lang; book: number; section: string | number; }
 const { lang, book, section } = Astro.props;
@@ -20,7 +21,7 @@ const COMMENTED = new Set(
    '12.1 12.3 12.7 12.8 12.22 12.23 12.24 12.26 12.36').split(' ')
 );
 
-const show = lang === 'en' && COMMENTED.has(`${book}.${section}`);
+const show = BOOK_PROMO_EN && lang === 'en' && COMMENTED.has(`${book}.${section}`);
 ---
 {show && (
   <aside class="passage-book" aria-label="From the book">

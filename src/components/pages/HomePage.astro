@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { BOOK_PROMO_EN } from '../../lib/book';
 import Shell from '../Shell';
 import RandomPassage from '../RandomPassage';
 import SubscribeForm from '../SubscribeForm.astro';
@@ -76,7 +77,7 @@ const jsonLd = [
       </section>
 
       {/* книга: пока только английское издание; русский блок вернуть после выхода в Ridero */}
-      {lang === 'en' && (
+      {lang === 'en' && BOOK_PROMO_EN && (
         <a class="home-book" href="/reading-marcus">
           <img class="home-book-cover" src="/reading-marcus/cover-en.jpg" width="720" height="1152" alt="" loading="lazy" />
           <div class="home-book-text">
