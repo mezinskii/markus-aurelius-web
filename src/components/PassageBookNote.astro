@@ -1,11 +1,12 @@
 ---
 /**
  * One-line pointer to the book "Reading Marcus Aurelius" on passages the book
- * comments on. English only: the Russian edition is not out yet (Ridero).
- * List = passages with **Commentary.** in books/reading-marcus/en/book-NN.md.
+ * comments on, in both languages (EN Amazon, RU Ridero since 2026-12-08).
+ * List = passages with **Commentary.** in books/reading-marcus/en/book-NN.md
+ * (the same 107 as **Комментарий.** in ru/kniga-NN.md).
  */
 import { romanize, type Lang } from '../lib/ui';
-import { BOOK_PROMO_EN } from '../lib/book';
+import { BOOK_PROMO_EN, BOOK_PROMO_RU } from '../lib/book';
 
 interface Props { lang: Lang; book: number; section: string | number; }
 const { lang, book, section } = Astro.props;
@@ -21,18 +22,28 @@ const COMMENTED = new Set(
    '12.1 12.3 12.7 12.8 12.22 12.23 12.24 12.26 12.36').split(' ')
 );
 
-const show = BOOK_PROMO_EN && lang === 'en' && COMMENTED.has(`${book}.${section}`);
+const promo = lang === 'ru' ? BOOK_PROMO_RU : BOOK_PROMO_EN;
+const show = promo && COMMENTED.has(`${book}.${section}`);
+const href = lang === 'ru' ? '/ru/reading-marcus' : '/reading-marcus';
+const thumb = lang === 'ru' ? '/reading-marcus/cover-thumb.jpg' : '/reading-marcus/cover-en-thumb.jpg';
 ---
 {show && (
-  <aside class="passage-book" aria-label="From the book">
+  <aside class="passage-book" aria-label={lang === 'ru' ? 'Из книги' : 'From the book'}>
     <div class="passage-book-inner">
-    <a class="passage-book-cover" href="/reading-marcus" tabindex="-1" aria-hidden="true">
-      <img src="/reading-marcus/cover-en-thumb.jpg" width="60" height="96" alt="" loading="lazy" decoding="async" />
+    <a class="passage-book-cover" href={href} tabindex="-1" aria-hidden="true">
+      <img src={thumb} width="60" height="96" alt="" loading="lazy" decoding="async" />
     </a>
-    <p class="passage-book-text">
-      This passage is discussed in my book <a href="/reading-marcus"><em>Reading Marcus Aurelius</em></a>, in the commentary on Book {romanize(book)}.
-      <a class="passage-book-more" href="/reading-marcus">About the book →</a>
-    </p>
+    {lang === 'ru' ? (
+      <p class="passage-book-text">
+        Этот фрагмент разобран в моей книге <a href={href}>«Читая Марка Аврелия»</a>, в комментарии к книге {romanize(book)}.
+        <a class="passage-book-more" href={href}>О книге →</a>
+      </p>
+    ) : (
+      <p class="passage-book-text">
+        This passage is discussed in my book <a href={href}><em>Reading Marcus Aurelius</em></a>, in the commentary on Book {romanize(book)}.
+        <a class="passage-book-more" href={href}>About the book →</a>
+      </p>
+    )}
     </div>
   </aside>
 )}

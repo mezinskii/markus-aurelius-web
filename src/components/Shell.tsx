@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, type ReactNode } from 'react';
-import { BOOK_PROMO_EN } from '../lib/book';
+import { BOOK_PROMO_EN, BOOK_PROMO_RU } from '../lib/book';
 import { UI, type Lang } from '../lib/ui';
 import { search, buildHighlightedUrl, type IndexEntry, type SearchHit } from '../lib/search';
 
@@ -132,8 +132,7 @@ export default function Shell({ route, lang, pathname, altPathname = pathname, c
             <a className={route === 'fronto' || route === 'letter' ? 'active' : ''} href={lang === 'ru' ? '/ru/fronto' : '/fronto'}>{t.fronto}</a>
             <a className={route === 'people' || route === 'person' ? 'active' : ''} href={lang === 'ru' ? '/ru/people' : '/people'}>{t.people}</a>
             <a className={route === 'sayings' ? 'active' : ''} href={lang === 'ru' ? '/ru/sayings' : '/sayings'}>{t.sayings}</a>
-            {/* книга: пока только английское издание; русское появится после выхода в Ridero */}
-            {lang === 'en' && BOOK_PROMO_EN && <a className={route === 'reading-marcus' ? 'active' : ''} href="/reading-marcus">Book</a>}
+            {((lang === 'en' && BOOK_PROMO_EN) || (lang === 'ru' && BOOK_PROMO_RU)) && <a className={route === 'reading-marcus' ? 'active' : ''} href={lang === 'ru' ? '/ru/reading-marcus' : '/reading-marcus'}>{lang === 'ru' ? 'Книга' : 'Book'}</a>}
             <a className={route === 'newsletter' ? 'active' : ''} href={lang === 'ru' ? '/ru/newsletter' : '/newsletter'}>{t.newsletter}</a>
             <a className={route === 'about' ? 'active' : ''} href={lang === 'ru' ? '/ru/about' : '/about'}>{t.about}</a>
           </nav>
@@ -222,9 +221,9 @@ export default function Shell({ route, lang, pathname, altPathname = pathname, c
           >
             {t.newsletter}
           </a>
-          {lang === 'en' && BOOK_PROMO_EN && (
-            <a href="/reading-marcus" style={{ borderBottom: '1px solid currentColor' }}>
-              The book: Reading Marcus Aurelius
+          {((lang === 'en' && BOOK_PROMO_EN) || (lang === 'ru' && BOOK_PROMO_RU)) && (
+            <a href={lang === 'ru' ? '/ru/reading-marcus' : '/reading-marcus'} style={{ borderBottom: '1px solid currentColor' }}>
+              {lang === 'ru' ? 'Книга «Читая Марка Аврелия»' : 'The book: Reading Marcus Aurelius'}
             </a>
           )}
           <a

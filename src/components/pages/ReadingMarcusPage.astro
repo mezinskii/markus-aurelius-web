@@ -19,12 +19,11 @@ const { lang } = Astro.props;
 const t = UI[lang];
 
 // Страница книги. Русское издание выходит в Ridero, английское в Amazon (Kindle и paperback).
-// Пока опубликована только английская страница: src/pages/ru/reading-marcus.astro вернуть
-// (импорт ReadingMarcusPage с lang="ru"), когда Ridero опубликует книгу; тогда же убрать hasAlternate={false}.
+// Русская страница /ru/reading-marcus открыта 2026-12-08, когда книга вышла в Ridero.
 // Когда книга выйдет, вписать ссылку на магазин в STORE_URL: вместо формы
 // «сообщить о выходе» появятся кнопки покупки.
 const STORE_URL: Record<Lang, string | null> = {
-  ru: null, // Ridero
+  ru: 'https://ridero.ru/books/chitaya_marka_avreliya/', // Ridero
   en: 'https://www.amazon.com/dp/B0HJQ7N2CB', // Amazon Kindle
 };
 const storeUrl = STORE_URL[lang];
@@ -55,7 +54,7 @@ const COPY = {
     soonText: 'Электронная книга выходит в Ridero. Подпишитесь на рассылку, и я сообщу о выходе в первом же письме.',
     buy: 'Купить на Ridero',
     buyPaper: 'Бумажная книга',
-    buyNote: 'Электронная книга. Также в ЛитРес, Яндекс Книгах и других магазинах.',
+    buyNote: 'Электронная книга в форматах EPUB, FB2, PDF и MOBI.',
     contentsH: 'Что в книге',
     contents: [
       'Полный текст «Размышлений» в переводе С. М. Роговина: все двенадцать книг по порядку.',
@@ -250,11 +249,10 @@ const jsonLd = [
   description={c.description}
   lang={lang}
   basePath="/reading-marcus"
-  hasAlternate={false}
   jsonLd={jsonLd}
   ogImage={abs(c.cover)}
 >
-  <Shell route="reading-marcus" lang={lang} pathname={pathname} altPathname="/" client:idle>
+  <Shell route="reading-marcus" lang={lang} pathname={pathname} client:idle>
     <main class="wrap nl-wrap rm-wrap">
       <div class="crumbs nl-crumbs">
         <a href={homeHref}>{t.read}</a>

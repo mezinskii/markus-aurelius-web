@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { BOOK_PROMO_EN } from '../../lib/book';
+import { BOOK_PROMO_EN, BOOK_PROMO_RU } from '../../lib/book';
 import Shell from '../Shell';
 import RandomPassage from '../RandomPassage';
 import SubscribeForm from '../SubscribeForm.astro';
@@ -76,7 +76,6 @@ const jsonLd = [
         </div>
       </section>
 
-      {/* книга: пока только английское издание; русский блок вернуть после выхода в Ridero */}
       {lang === 'en' && BOOK_PROMO_EN && (
         <a class="home-book" href="/reading-marcus">
           <img class="home-book-cover" src="/reading-marcus/cover-en.jpg" width="720" height="1152" alt="" loading="lazy" />
@@ -85,6 +84,17 @@ const jsonLd = [
             <h2 class="home-book-title">Reading <em>Marcus Aurelius</em></h2>
             <p class="home-book-sub">A guide to the same twelve books: the complete text in George Long's translation with commentary on 107 key passages, with the Greek, the Stoic doctrines and the exercises.</p>
             <span class="home-book-link">About the book →</span>
+          </div>
+        </a>
+      )}
+      {lang === 'ru' && BOOK_PROMO_RU && (
+        <a class="home-book" href="/ru/reading-marcus">
+          <img class="home-book-cover" src="/reading-marcus/cover.jpg" width="720" height="1152" alt="" loading="lazy" />
+          <div class="home-book-text">
+            <div class="home-book-eyebrow">Книга</div>
+            <h2 class="home-book-title">Читая <em>Марка Аврелия</em></h2>
+            <p class="home-book-sub">Путеводитель по тем же двенадцати книгам: полный текст в переводе С. М. Роговина и комментарий к ста с лишним ключевым фрагментам, с греческим, стоическими догматами и упражнениями.</p>
+            <span class="home-book-link">О книге →</span>
           </div>
         </a>
       )}
