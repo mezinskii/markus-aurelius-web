@@ -209,6 +209,46 @@ function template({ eyebrow, titleA, titleB, sub, domain }) {
   };
 }
 
+// Book page: text on the left, the cover on the right.
+function bookTemplate({ eyebrow, titleA, titleB, sub, domain, cover }) {
+  const text = template({ eyebrow, titleA, titleB, sub, domain });
+  // Narrow the text column and shrink the title so it fits next to the cover.
+  const [eyebrowEl, titleEl, subEl, footerEl] = text.props.children;
+  titleEl.props.style = { ...titleEl.props.style, fontSize: 76 };
+  subEl.props.style = { ...subEl.props.style, fontSize: 28, maxWidth: 640 };
+  // No room for two footer labels: keep only the address, on one line.
+  footerEl.props.style = { ...footerEl.props.style, letterSpacing: '0.12em', fontSize: 20 };
+  footerEl.props.children = [{ type: 'div', props: { children: domain } }];
+  return {
+    type: 'div',
+    props: {
+      style: {
+        width: '100%', height: '100%', display: 'flex',
+        backgroundColor: COLORS.bg, fontFamily: FONT_FAMILY,
+        padding: '72px 88px', gap: 64,
+      },
+      children: [
+        {
+          type: 'div',
+          props: {
+            style: { display: 'flex', flexDirection: 'column', flex: 1 },
+            children: [eyebrowEl, titleEl, subEl, footerEl],
+          },
+        },
+        {
+          type: 'img',
+          props: {
+            src: cover,
+            width: 304,
+            height: 486,
+            style: { boxShadow: '0 12px 32px rgba(60, 45, 20, 0.35)' },
+          },
+        },
+      ],
+    },
+  };
+}
+
 async function render(tree, fonts) {
   const svg = await satori(tree, { width: 1200, height: 630, fonts });
   const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } })
@@ -499,9 +539,87 @@ async function main() {
     },
   ];
 
+  pages.push(
+    {
+      slug: 'newsletter-en',
+      eyebrow: 'Newsletter · Free · Weekly',
+      titleA: 'The Meditations,',
+      titleB: 'one letter at a time',
+      sub: 'Once a week, one passage of Marcus Aurelius with commentary on the Stoic terms, disciplines and doctrines behind it.',
+      domain: 'readaurelius.org/newsletter',
+    },
+    {
+      slug: 'newsletter-ru',
+      eyebrow: 'Рассылка · Бесплатно · Раз в неделю',
+      titleA: '«Размышления»',
+      titleB: 'в письмах',
+      sub: 'Раз в неделю один фрагмент Марка Аврелия с разбором стоических терминов, дисциплин и догматов.',
+      domain: 'readaurelius.org/ru/newsletter',
+    },
+  );
+
+  // Twelve books of the Meditations: /book/N, also the fallback for passages
+  // that have no image of their own.
+  const { BOOK_META } = await import('../src/lib/ui.ts');
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1) + '.';
+  for (const b of BOOK_META) {
+    const roman = ROMAN[b.n];
+    pages.push(
+      {
+        slug: `book-${b.n}-en`,
+        eyebrow: 'Marcus Aurelius · Meditations',
+        titleA: `Book ${roman}`,
+        titleB: b.note.en.replace(/\.$/, ''),
+        sub: `${cap(b.themes.en)} George Long translation (1862).`,
+        domain: `readaurelius.org/book/${b.n}`,
+      },
+      {
+        slug: `book-${b.n}-ru`,
+        eyebrow: 'Марк Аврелий · Размышления',
+        titleA: `Книга ${roman}`,
+        titleB: b.note.ru.replace(/\.$/, ''),
+        sub: `${cap(b.themes.ru)} Перевод Семёна Роговина (1914).`,
+        domain: `readaurelius.org/ru/book/${b.n}`,
+      },
+    );
+  }
+
+  // The book "Reading Marcus Aurelius": cover on the right.
+  const coverUri = async (f) =>
+    'data:image/jpeg;base64,' +
+    (await readFile(path.join(ROOT, 'public', 'reading-marcus', f))).toString('base64');
+  const bookPages = [
+    {
+      slug: 'reading-marcus-en',
+      eyebrow: 'A book by Ian Mezinskii',
+      titleA: 'Reading',
+      titleB: 'Marcus Aurelius',
+      sub: "The Meditations as spiritual exercises. The complete text in George Long's translation, with commentary on 107 key passages.",
+      domain: 'readaurelius.org/reading-marcus',
+      cover: await coverUri('cover-en.jpg'),
+    },
+    {
+      slug: 'reading-marcus-ru',
+      eyebrow: 'Книга Яна Мезинского',
+      titleA: 'Читая',
+      titleB: 'Марка Аврелия',
+      sub: 'Как читать «Размышления». Полный текст в переводе С. М. Роговина и комментарий к 107 ключевым фрагментам.',
+      domain: 'readaurelius.org/ru/reading-marcus',
+      cover: await coverUri('cover.jpg'),
+    },
+  ];
+  for (const p of bookPages) {
+    const png = await render(bookTemplate(p), fonts);
+    await writeFile(path.join(OUT, `${p.slug}.png`), png);
+    console.log(`✓ ${p.slug}.png  (${(png.length / 1024).toFixed(1)} KB)`);
+  }
+
+  // --static: only the hand-written pages above, skip the Sanity-driven ones.
+  const staticOnly = process.argv.includes('--static');
+
   // Academic routes (Book II passages + entity cards) — fetched from Sanity.
   let academic = [];
-  try {
+  if (!staticOnly) try {
     const [cards, entities] = await Promise.all([
       fetchPassageCards(),
       fetchEntities(),

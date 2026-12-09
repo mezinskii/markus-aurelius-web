@@ -158,8 +158,19 @@ function buildMap(rows: SanityRows): LastmodMap {
     for (const lang of ['en', 'ru'] as const) bumpAll(lang, paths, e._updatedAt);
   }
 
+  // Hand-written pages with no Sanity document: date of the last real change.
+  for (const [path, iso] of Object.entries(STATIC_LASTMOD)) bump(path, iso);
+
   return map;
 }
+
+/** Bump a date here when one of these pages changes in a way worth recrawling. */
+const STATIC_LASTMOD: Record<string, string> = {
+  '/reading-marcus': '2026-12-09T00:00:00.000Z',
+  '/ru/reading-marcus': '2026-12-09T00:00:00.000Z',
+  '/newsletter': '2026-12-09T00:00:00.000Z',
+  '/ru/newsletter': '2026-12-09T00:00:00.000Z',
+};
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 

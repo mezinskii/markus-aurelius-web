@@ -1,5 +1,7 @@
 ---
 import { Font } from "astro:assets";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 export interface Props {
   title?: string;
@@ -52,7 +54,16 @@ function ogForRoute(p: string, l: "en" | "ru"): string {
   // for unknown slugs because Vercel rewrites a missing .png to a 200 only
   // when the file is present, so meta refs need to stay realistic.
   const passageMatch = /^\/passage\/(\d+)\/(\d+)\/?$/.exec(s);
-  if (passageMatch) slug = `passage-${passageMatch[1]}-${passageMatch[2]}`;
+  const bookMatch = /^\/book\/(\d+)\/?$/.exec(s);
+  // Fallback chain: own image → its book's image (passages) → home.
+  const fallbacks: string[] = [];
+  if (passageMatch) {
+    slug = `passage-${passageMatch[1]}-${passageMatch[2]}`;
+    fallbacks.push(`book-${passageMatch[1]}`);
+  }
+  else if (bookMatch) slug = `book-${bookMatch[1]}`;
+  else if (s === "/newsletter") slug = "newsletter";
+  else if (s === "/reading-marcus") slug = "reading-marcus";
   else {
     const entityMatch = /^\/(term|dogma|exercise|motif|person|place)\/([^/]+)\/?$/.exec(s);
     if (entityMatch) slug = `${entityMatch[1]}-${entityMatch[2]}`;
@@ -62,7 +73,14 @@ function ogForRoute(p: string, l: "en" | "ru"): string {
     else if (s === "/people") slug = "people";
     else if (s === "/fronto" || s.startsWith("/fronto/")) slug = "fronto";
   }
-  return `${SITE_ORIGIN}/og/${slug}${suf}.png`;
+  // Pages are prerendered, so public/og can be checked at build time. Some
+  // passages (e.g. Long's 11.40–50) have no card and no image of their own.
+  for (const cand of [slug, ...fallbacks, "home"]) {
+    if (existsSync(join(process.cwd(), "public", "og", `${cand}${suf}.png`))) {
+      return `${SITE_ORIGIN}/og/${cand}${suf}.png`;
+    }
+  }
+  return `${SITE_ORIGIN}/og/default.png`;
 }
 const ogImageUrl = ogImage ?? ogForRoute(stripped, lang);
 ---
