@@ -27,12 +27,19 @@ const STORE_URL: Record<Lang, string | null> = {
   en: 'https://www.amazon.com/dp/B0HJQ7N2CB', // Amazon Kindle
 };
 const storeUrl = STORE_URL[lang];
-// бумажное издание: вторая кнопка рядом с основной
-const PAPERBACK_URL: Record<Lang, string | null> = {
-  ru: null,
-  en: 'https://www.amazon.com/dp/B0HSYD6FF5', // Amazon paperback
+// Другие магазины: кнопки-контуры рядом с основной. Ставить только проверенные ссылки.
+// RU: ЛитРес и Яндекс Книги живые с 2026-12-10 (Bookmate теперь тоже Яндекс Книги).
+const MORE_STORES: Record<Lang, Array<{ label: string; url: string }>> = {
+  ru: [
+    { label: 'ЛитРес', url: 'https://www.litres.ru/book/ian-mezinskii-34315038/chitaia-marka-avreliia-kak-chitat-razmyshleniia-75193954/' },
+    { label: 'Яндекс Книги', url: 'https://books.yandex.ru/books/chitaya-marka-avreliya-kak-chitat-razmyshleniya-mM62NEYT' },
+    { label: 'Amazon Kindle', url: 'https://www.amazon.com/dp/B0HVBR5KK2' }, // русское издание через Ridero
+  ],
+  en: [
+    { label: 'Paperback', url: 'https://www.amazon.com/dp/B0HSYD6FF5' }, // Amazon paperback
+  ],
 };
-const paperUrl = PAPERBACK_URL[lang];
+const moreStores = MORE_STORES[lang];
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
@@ -53,8 +60,7 @@ const COPY = {
     eyebrowOut: 'Книга · Электронная версия',
     soonText: 'Электронная книга выходит в Ridero. Подпишитесь на рассылку, и я сообщу о выходе в первом же письме.',
     buy: 'Купить на Ridero',
-    buyPaper: 'Бумажная книга',
-    buyNote: 'Электронная книга в форматах EPUB, FB2, PDF и MOBI.',
+    buyNote: 'Электронная книга. На Ridero в форматах EPUB, FB2, PDF и MOBI.',
     contentsH: 'Что в книге',
     contents: [
       'Полный текст «Размышлений» в переводе С. М. Роговина: все двенадцать книг по порядку.',
@@ -138,7 +144,6 @@ const COPY = {
     eyebrowOut: 'Book · Kindle and paperback',
     soonText: 'The ebook is coming out on Amazon Kindle. Subscribe to the newsletter, and I will let you know in the very next letter.',
     buy: 'Kindle ebook',
-    buyPaper: 'Paperback',
     buyNote: 'Both on Amazon. The ebook can also be read in the free Kindle app on a phone or computer.',
     contentsH: "What's in the book",
     contents: [
@@ -229,7 +234,7 @@ const bookJsonLd = {
   about: { '@id': abs('/#person-marcus-aurelius') },
   ...(lang === 'en' ? { translator: { '@type': 'Person', name: 'George Long' } } : {}),
   ...(storeUrl
-    ? { offers: [storeUrl, paperUrl].filter(Boolean).map(u => ({ '@type': 'Offer', url: u, availability: 'https://schema.org/InStock' })) }
+    ? { offers: [storeUrl, ...moreStores.map(m => m.url)].map(u => ({ '@type': 'Offer', url: u, availability: 'https://schema.org/InStock' })) }
     : {}),
 };
 
@@ -271,7 +276,7 @@ const jsonLd = [
           {storeUrl ? (
             <div class="rm-buy">
               <a class="rm-buy-btn" href={storeUrl} target="_blank" rel="noopener">{c.buy}</a>
-              {paperUrl && <a class="rm-buy-btn rm-buy-btn--alt" href={paperUrl} target="_blank" rel="noopener">{c.buyPaper}</a>}
+              {moreStores.map(m => <a class="rm-buy-btn rm-buy-btn--alt" href={m.url} target="_blank" rel="noopener">{m.label}</a>)}
               <p class="rm-buy-note">{c.buyNote}</p>
             </div>
           ) : (
@@ -374,7 +379,7 @@ const jsonLd = [
           <h2 class="nl-final-h" set:html={c.finalOutH} />
           <div class="rm-buy">
             <a class="rm-buy-btn" href={storeUrl} target="_blank" rel="noopener">{c.buy}</a>
-            {paperUrl && <a class="rm-buy-btn rm-buy-btn--alt" href={paperUrl} target="_blank" rel="noopener">{c.buyPaper}</a>}
+            {moreStores.map(m => <a class="rm-buy-btn rm-buy-btn--alt" href={m.url} target="_blank" rel="noopener">{m.label}</a>)}
           </div>
         </section>
       ) : (
